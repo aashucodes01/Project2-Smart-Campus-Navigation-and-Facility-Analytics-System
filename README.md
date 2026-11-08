@@ -27,3 +27,4 @@ Additional traversals: Implement postorder and level-order traversal for the Fin
 Department statistics: For the Final version, calculate the total number of departments, number of leaf departments, and tree height. Handle an empty tree and a root-only tree correctly.
 
 Testing: Test an empty tree, root-only tree, valid and invalid additions, duplicate names, searches, and all traversals.
+This is for Campus navigation and facility analytics system
