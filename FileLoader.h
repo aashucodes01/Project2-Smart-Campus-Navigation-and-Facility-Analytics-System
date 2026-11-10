@@ -5,6 +5,7 @@
 #include <vector>
 #include "HashTable.h"
 #include "CampusGraph.h"
+#include "DepartmentTree.h"
 
 using namespace std;
 
@@ -22,4 +23,6 @@ void loadConnections(string filename, CampusGraph &CampusGraph);
 
 void initializeCampusGraph(CampusGraph &campusGraph, const vector<string>& buildings);
 
+// i it will load departments to the tree
+void loadDepartments(string filename, DepartmentTree &departmentTree);
 #endif

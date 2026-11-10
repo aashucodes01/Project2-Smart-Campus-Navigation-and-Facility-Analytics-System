@@ -281,3 +281,66 @@ void initializeCampusGraph(CampusGraph &campusGraph, const vector<string>& build
     // load walkway
     loadConnections("data/connections.txt", campusGraph);
 }
+
+// load departments using detarment.txt
+void loadDepartments(string filename, DepartmentTree & departmentTree){
+    ifstream file(filename);
+
+    // checking the file is open or not
+    if(!file.is_open()){
+        cout << "Error: Couldn't open " << filename << endl;
+        return;
+    }
+    vector<pair<int, string>> departments;
+    string line;
+    int lineNumber = 0;
+    int rejected = 0;  
+
+    // Reading the files 
+    while (getline(file, line))
+    {
+        lineNumber++;
+    
+    line = trim(line); // removing lines
+
+    if(line.empty() || line[0]  == '#'){
+        continue;
+    }
+
+    // checking line separator
+    size_t separator = line.find('|');
+
+    if(separator == string::npos || line.find('|', separator+1) != string::npos){
+        cout << "Warning " << filename << "invalid department format "<< endl;
+        rejected++;
+        continue;
+    }
+     // Separate department name and parent name.
+     string name = trim(line.substr(0, separator));
+    string parent = trim(line.substr(separator + 1));
+
+     if (name.empty() || parent.empty()) {
+         cout << "WARNING " << filename << ": Empty department or parent name." << endl;
+
+            rejected++;
+            continue;
+        }
+    // Store the validated record.
+    departments.push_back({lineNumber, name + "|" + parent});
+
+
+}
+file.close();
+
+// build department tree
+vector<string> errors = departmentTree.buildDept(departments);
+
+// Display errors 
+for (const string& error : errors){
+    cout << "warning " << filename << "error " << error << endl;
+}
+rejected += errors.size();
+
+cout << "Department loading summary " << departments.size() - errors.size() << " accepted, " << rejected << " rejected." << endl;
+
+}

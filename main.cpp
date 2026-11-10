@@ -5,6 +5,8 @@
 #include "HashTable.h"
 #include "FileLoader.h"
 #include "CampusGraph.h"
+#include "DepartmentTree.h"
+
 using namespace std;
 
 // main function starts
@@ -16,6 +18,12 @@ int main(){
     vector<string> buildings = loadBuildings("data/buildings.txt");
    // Create the campus graph.
     CampusGraph campusGraph;
+
+    // create department tree
+    DepartmentTree departmentTree;
+
+    // Load departments from departments.txt
+    loadDepartments("data/departments.txt", departmentTree);
 
     // Load buildings and connections into the graph.
     initializeCampusGraph(campusGraph, buildings);
@@ -37,6 +45,9 @@ int main(){
 
    int choice; // variable for choose
    string startBuilding; // for case 5
+   string departName; // for case 6
+   string parentName; // for case 6
+   string departmentName; // for case 7
 
    //  starting do while loop.
    do{
@@ -121,19 +132,66 @@ int main(){
 
             case 6:
                 cout << "Add department selected." << endl;
+                {
+                    // prompt to enter department name
+                cout << "Enter Department Name: ";
+                getline(cin >> ws, departName);
+
+                // prompt to enter parent
+                cout << "Enter Parent Department: ";
+                getline(cin >> ws, parentName);
+
+                // adding department to tree
+                departmentTree.addDepartment(departName, parentName);
+                
                 break;
+                }
+                
 
             case 7:
-                cout << "Search department selected."<< endl;
-                break;
+            {
+                cout << "Search department"<< endl;
+                
+
+                cout << "Enter Department Name: ";
+                cin >> ws;
+                getline(cin, departmentName);
+
+                // searching department by its name
+                 const DepartmentNode* foundDepartment = departmentTree.findDepartmentName(departmentName);
+
+                 if (foundDepartment != nullptr) {
+                    cout << "Department Found: " << foundDepartment->name << endl;
+                    }
+                else {
+                 cout << "Department not found." << endl;
+
+                   }
+
+                 break;
+                    
+                }
 
             case 8:
-                cout << "Display department hierarchy selected." << endl;
+                cout << "Display department hierarchy" << endl;
+                // calling function to display the hierarchy
+                departmentTree.displayHierarchy(departmentTree.getRoot());
                 break;
 
             case 9:
+                {
                 cout << "Preorder traversal selected." <<endl;
-                break;
+                // Check if the department tree is empty
+                if (departmentTree.getRoot() == nullptr) {
+                 cout << "No departments available." << endl;
+                 }
+                  else {
+                // Display departments using preorder traversal
+                   departmentTree.print(departmentTree.getRoot(), cout);
+                 }
+
+                 break;
+                 }
 
             case 10:
                 cout << "Exiting program..." << endl;
