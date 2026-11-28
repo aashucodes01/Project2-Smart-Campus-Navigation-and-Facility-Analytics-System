@@ -1,0 +1,7 @@
+CSCE 2110 Project 2 — CampusGraph test results (Bishal KC, Member 2)
+Date: Nov 23, 2026
+Compile: g++ -std=c++17 -Wall -Wextra -g -fsanitize=address,undefined CampusGraph.cpp testCampusGraph.cpp
+Warnings: none
+Test output:
+All tests passed.
+Memory: AddressSanitizer + UBSan clean, no leaks reported (module uses only STL containers, no raw new/delete — NFR-11).
