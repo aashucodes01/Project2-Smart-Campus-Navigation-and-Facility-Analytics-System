@@ -33,16 +33,30 @@ class DepartmentTree{
         //Tree's information (height, depth, children, etc...) + print 
         int getDepth(const string& name) const;
         int getHeight() const;
-        int getNumChildren() const;
+        int getNumChildren(const DepartmentNode* dNode) const;
         int getNumDescendants(const DepartmentNode* dNode) const;
-        void print(const DepartmentNode* dNode, ostream& os) const;
+        void print(const DepartmentNode* dNode) const;
         void displayHierarchy(const DepartmentNode* node, int level = 0) const;
+        int getLeafCount() const;
+
+        bool addDepartment(const string& name, const string& parentName);
         
-bool addDepartment(const string& name, const string& parentName);
+        //Phase 2: Traversals
+        vector<const DepartmentNode*> preOrder() const;
+        vector<const DepartmentNode*> postOrder() const;
+        vector<const DepartmentNode*> lvlOrder() const;
+
+        void printSummary() const; //prints the summary of the tree (height, depth, children, etc...)
+
+    
     private:
         DepartmentNode* findDepartmentNode(const string& name) const; // search every node made
-        int height(const DepartmentNode* dNode);
-        void collect(const DepartmentNode* dNode, vector<const DepartmentNode*>& out);
+        DepartmentNode* findAttachedNode(const string& name) const; // search every node attached to the root
+
+        //Phase 2
+        static int height(const DepartmentNode* dNode); //returns the height of the tree
+        static void collect(const DepartmentNode* dNode, vector<const DepartmentNode*>& out); //collects the nodes in pre-order traversal
+        static void collectPostOrder(const DepartmentNode* dNode, vector<const DepartmentNode*>& out);// collects the nodes in post-order traversal
 
         vector<unique_ptr<DepartmentNode>> owned_; //every node created
         vector<DepartmentNode*> attached_;  //nodes attached to the root
