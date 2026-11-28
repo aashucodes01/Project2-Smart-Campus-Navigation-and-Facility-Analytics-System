@@ -24,6 +24,9 @@ class HashTable{
     // calculate bucket index
     int hashFunction(string id) const;
 
+    // preserve the original spelling and order of the first accetped category
+    vector<string> categoryOrder;
+
 
     public:
 

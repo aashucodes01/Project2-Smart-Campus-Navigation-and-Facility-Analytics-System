@@ -1,6 +1,6 @@
 #include <iostream>
-#include<cctype>
 #include <iomanip>
+#include<cctype>
 #include"HashTable.h"
 
 using namespace std;
@@ -105,6 +105,23 @@ bool HashTable::insert(Facility facility) {
 
     // Add the facility to the bucket.
     table[index].push_back(newFacility);
+    // Check if the category already exists.
+    bool categoryExists = false;
+
+    for (int i = 0; i < categoryOrder.size(); i++) {
+
+    if (normalizeID(categoryOrder[i]) ==
+        normalizeID(facility.getCategory())) {
+
+        categoryExists = true;
+        break;
+         }
+    }
+
+    // Store the first accepted category spelling.
+    if (!categoryExists) {
+    categoryOrder.push_back(facility.getCategory());
+    }
 
     // Increase the number of successfully inserted facilities.
     totalEntries++;
@@ -136,6 +153,54 @@ Facility* HashTable::searchByID(string id) {
 
     // Return nullptr if the facility is not found.
     return nullptr;
+}
+
+// this function is for search all facility by their name.
+vector<Facility> HashTable::searchByName(string name) const {
+ 
+    vector<Facility> results;
+    name = normalizeID(name); // to convert the name to uppercase
+
+    // visit every bucket in the hashTable.
+    for(int i =0; i<capacity; i++){
+        //for every facility inside bucket
+        // Visit every facility inside the bucket.
+        for (int j = 0; j < table[i].size(); j++) {
+             // Compare names ignoring capitalization.
+            if (normalizeID(table[i][j].getName()) == name) {
+
+                // Store the matching facility.
+                results.push_back(table[i][j]);
+            }
+        }
+
+    }
+    // Return all matching facilities.
+    return results;
+
+}
+
+// Search for all facility bu their category.
+vector<Facility> HashTable:: searchByCategory(string category) const{
+
+    vector<Facility> results;
+    category = normalizeID(category); // to convert the name to uppercase
+
+    // for loop for visit every category
+     for (int i = 0; i < capacity; i++) {
+
+        // Visit every facility inside the bucket.
+    for (int j = 0; j < table[i].size(); j++) {
+
+            // Compare categories ignoring capitalization.
+            if (normalizeID(table[i][j].getCategory()) == category) {
+
+                // Store the matching facility.
+                results.push_back(table[i][j]);
+            }
+        }
+    }
+
 }
 
 // Displays all facilities stored in the hash table.
@@ -172,4 +237,49 @@ int HashTable::getCollisions() const {
 // Returns the total number of buckets.
 int HashTable::getCapacity() const {
     return capacity;
+}
+
+// Display facility conunts and percentage by category
+void HashTable::displayCategoryReport() const {
+      cout << "\nFacility Category Report" << endl;
+
+       // Check if the hash table is empty.
+    if (totalEntries == 0) {
+        cout << "No facilities available." << endl;
+        cout << "Total facilities: 0" << endl;
+        return;
+    }
+
+    // Visit every distinct category.
+    for (int i = 0; i < categoryOrder.size(); i++) {
+
+        int count = 0;
+
+        // Visit every bucket.
+        for (int j = 0; j < capacity; j++) {
+
+            // Visit every facility inside the bucket.
+            for (int k = 0; k < table[j].size(); k++) {
+
+                // Compare categories ignoring capitalization.
+                if (normalizeID(table[j][k].getCategory()) ==
+                    normalizeID(categoryOrder[i])) {
+
+                    count++;
+                }
+            }
+        }
+
+        // Calculate the percentage of facilities.
+        double percentage = (count * 100.0) / totalEntries;
+
+        // Display category, count and percentage.
+        cout << categoryOrder[i] << ": "
+             << count << " facilities ("
+             << fixed << setprecision(1)
+             << percentage << "%)" << endl;
+    }
+
+    cout << "\nTotal facilities: " << totalEntries << endl;
+
 }
