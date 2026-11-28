@@ -72,3 +72,109 @@ void CampusGraph::BFS(const string& start) const {
     cout << "Reachable buildings: " << dist.size() << '\n';
 }
 
+// BFS again, but this time remember where we came from
+// so we can trace the shortest route back
+vector<string> CampusGraph::shortestPath(
+    const string& start, const string& end) const {
+
+    if (!hasBuilding(start) || !hasBuilding(end)) return {};
+
+    queue<string> q;
+    map<string, string> parent;
+    set<string> visited = {start};
+    q.push(start);
+
+    while (!q.empty()) {
+        string cur = q.front();
+        q.pop();
+
+        if (cur == end) break;
+
+        for (const auto& next : adjList_.at(cur)) {
+            if (visited.insert(next).second) {
+                parent[next] = cur;
+                q.push(next);
+            }
+        }
+    }
+
+    if (!visited.count(end)) return {};
+
+    // walk backward from the end to build the path
+    vector<string> path;
+    for (string cur = end; cur != start; cur = parent.at(cur))
+        path.push_back(cur);
+
+    path.push_back(start);
+    reverse(path.begin(), path.end());
+    return path;
+}
+
+void CampusGraph::displayShortestPath(
+    const string& start, const string& end) const {
+
+    if (!hasBuilding(start) || !hasBuilding(end)) {
+        cout << "Building not found\n";
+        return;
+    }
+
+    auto path = shortestPath(start, end);
+    if (path.empty()) {
+        cout << "No path found\n";
+        return;
+    }
+
+    for (size_t i = 0; i < path.size(); i++) {
+        if (i) cout << " -> ";
+        cout << path[i];
+    }
+    cout << "\nDistance: " << path.size() - 1 << " walkways\n";
+}
+
+// Split the campus into connected groups and flag the loners
+void CampusGraph::connectivityReport() const {
+    set<string> visited;
+    int groups = 0, isolated = 0, highest = -1;
+    vector<string> busiest;
+
+    for (const auto& b : adjList_) {
+        int degree = static_cast<int>(b.second.size());
+
+        if (!degree) isolated++;
+        if (degree > highest) {
+            highest = degree;
+            busiest.clear();
+        }
+        if (degree == highest) busiest.push_back(b.first);
+
+        if (visited.count(b.first)) continue;
+
+        groups++;
+        queue<string> q;
+        q.push(b.first);
+        visited.insert(b.first);
+
+        cout << "Group " << groups << ": ";
+
+        while (!q.empty()) {
+            string cur = q.front();
+            q.pop();
+            cout << cur << " ";
+
+            for (const auto& next : adjList_.at(cur)) {
+                if (visited.insert(next).second)
+                    q.push(next);
+            }
+        }
+        cout << '\n';
+    }
+
+    cout << "Connected groups: " << groups
+         << "\nIsolated buildings: " << isolated
+         << "\nHighest degree: " << (highest < 0 ? 0 : highest)
+         << '\n';
+
+    cout << "Buildings with highest degree: ";
+    for (const auto& name : busiest) cout << name << " ";
+    cout << '\n';
+}

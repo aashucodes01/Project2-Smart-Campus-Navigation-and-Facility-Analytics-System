@@ -1,0 +1,84 @@
+CSCE 2110 Project 2 Final — Contributions: Bishal KC (Member 2, CampusGraph module)
+
+Individual reflection — Bishal KC
+
+My part of the project was the CampusGraph module: the graph of campus
+buildings and the walkways between them. I built it as an adjacency list,
+a map from each building name to a set of its neighbours
+(map<string, set<string>>), with walkways stored both ways but counted
+once. The module has nine functions: addBuilding, hasBuilding,
+addConnection, displayGraph, displayStats, BFS, shortestPath,
+displayShortestPath, and connectivityReport.
+
+What I learned most was how much the choice of container does for you.
+Using a set for neighbours keeps them in alphabetical order and stops
+duplicate walkways on its own, so addConnection only has to check the
+real edge cases: empty names, a building that already exists, a walkway
+to the same building, and a walkway to a building that is not in the
+graph. Shortest path is just BFS again, remembering where each building
+was reached from so the route can be traced back — Union to Science
+comes out as Union -> Library -> Science, distance 2. The connectivity
+report taught me to think about the whole graph at once: how many
+separate groups there are, which buildings are isolated, and which
+building has the most walkways.
+
+Testing is where I spent the most care. My test file checks the empty
+graph, duplicates, self-loops, missing buildings, an isolated building
+with no path to it, a start and end that are the same building, and a
+cycle where two routes are equally short. It compiles clean with
+-Wall -Wextra and passes with AddressSanitizer and UBSan, with no
+memory errors. That matters for NFR-11: my module uses only standard
+containers, no raw new or delete, so there is nothing to leak — but I
+verified that instead of assuming it.
+
+Milestone 1 was graded 85/100, and the campus graph part was our
+weakest area at 7/12, so I know this module is where I have the most
+to fix for the Final. One real problem I found after Milestone 1: on
+Nov 7 the captain trimmed three of my functions out of the shared copy
+(shortestPath, displayShortestPath, connectivityReport), while the test
+file still called them — so the test would not compile against that
+header. My lesson from that is to check what is actually on the main
+branch after a merge, not assume my branch is what got submitted, and
+to speak up before functions are removed instead of finding out later.
+For the Final I restored all three functions, made sure the test
+matches the header exactly, and re-ran everything before committing.
+
+If I did this again, I would write the test first for each new function
+and run it after every change, instead of testing in one big pass at
+the end. That would have caught the mismatch between the trimmed
+module and the test much earlier.
+
+Documented code review — Bishal KC reviewing the shared CampusGraph on main
+(reviewed from the repo state checked Nov 9, 2026; re-verify against current main)
+
+Reviewer: Bishal KC (Member 2)
+Code reviewed: CampusGraph.h / CampusGraph.cpp on the main branch,
+as changed by the captain (aashucodes01) on Nov 7, 2026
+(commits 92c9f70 and 36193d3), compared with my full version on
+bishal-branch (committed Nov 6, commits e709eb5 / 32259d3 / 4b07b09).
+
+What was done well:
+- The trimmed version kept the core graph working: addBuilding,
+  hasBuilding, addConnection, displayGraph, displayStats, and BFS
+  were unchanged and correct. The adjacency-list design and the
+  edge-counting (each walkway counted once) were kept as I wrote them.
+
+Findings:
+1. Three functions were removed — shortestPath, displayShortestPath,
+   and connectivityReport (about 106 lines from the .cpp and 3
+   declarations from the .h) — with no note in the commit about why.
+   These are features the Final re-tests, so removing them loses
+   marks rather than saving work.
+2. testCampusGraph.cpp was not updated to match. It still calls all
+   three removed functions, so it does not compile against the
+   trimmed header. A test that cannot compile cannot catch anything.
+3. Nothing else in the repo flagged the mismatch: main had no
+   DepartmentTree at that check and menu options 6-9 were stubs, so
+   the broken test was easy to miss.
+
+Recommendation (done for the Final): restore the full nine-function
+CampusGraph from bishal-branch, keep the test file matched to the
+header, and compile and run the tests after every merge before the
+ZIP is built. I verified the restored version on Nov 22: it compiles
+clean with -Wall -Wextra and passes all tests under
+AddressSanitizer/UBSan.

@@ -23,7 +23,11 @@ public:
     void displayStats() const;   // prints building/walkway counts
     void BFS(const string& start) const; // breadth-first walk from a building
 
-   
+    // shortest route between two buildings, empty if there isn't one
+    vector<string> shortestPath(const string& start, const string& end) const;
+    void displayShortestPath(const string& start, const string& end) const;
+    void connectivityReport() const; // checks if the whole campus is connected
+
 private:
     map<string, set<string>> adjList_; // building -> buildings next to it
     int edgeCount_ = 0; // how many walkways there are in total
