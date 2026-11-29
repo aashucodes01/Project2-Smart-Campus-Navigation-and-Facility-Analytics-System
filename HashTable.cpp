@@ -200,6 +200,8 @@ vector<Facility> HashTable:: searchByCategory(string category) const{
             }
         }
     }
+     // Return all matching facilities.
+    return results;
 
 }
 

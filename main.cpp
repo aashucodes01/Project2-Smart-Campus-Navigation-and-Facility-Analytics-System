@@ -88,252 +88,295 @@ int main(){
        stringstream ss(input);
         char extra;
 
-        // Check invalid or blank menu input.
-        if (!(ss >> choice) || (ss >> extra) ||
-             choice < 1 || choice > 18) {
+    // Check invalid or blank menu input.
+    if (!(ss >> choice) || (ss >> extra) ||
+            choice < 1 || choice > 18) {
 
-          cout << "Invalid choice. Try again." << endl;
-             choice = 0;
-         continue;
-        }
+        cout << "Invalid choice. Try again." << endl;
+            choice = 0;
+        continue;
+    }
 
-        cout << endl;
+    cout << endl;
 
-        // adding switch case.
-        switch(choice){
-        
-            case 1:
-            cout << "View all facilities." << endl;
-            // calling displayAll function
-            facilityTable.displayAll();
-            break;
-            
-            case  2:
-            cout << "Search facility by ID." << endl;
-            {
-                string id;
-                cout << "Enter facility ID: " ;
-                getline(cin, id);
+    // adding switch case.
+switch(choice){
 
-                Facility* foundFacility = facilityTable.searchByID(id);
-
-                //searching for facility
-                if(foundFacility != nullptr){
-                    cout << "Facility Found" << endl;
-                    cout << endl;
-                    //display facility if found
-                    foundFacility->display();
-                    cout << endl;
-                }
-                else{
-                    cout << "\nFacility not found." << endl;
-                }
-
-            }
-            break;
-
-            case 3:
-            {
-            cout << "Search facility by name" << endl;
-            cout << "Enter Facility Name: ";
-            getline(cin,name);
-
-            // Check if the facility name is blank.
-            if (name.find_first_not_of(" \t\r") == string::npos) {
-            cout << "Facility name cannot be empty." << endl;
-                break;
-                }
-
-            //Store all matching facilities.
-            vector<Facility>results = facilityTable.searchByName(name);
-
-             // Check if any facility was found.
-            if (results.empty()) {
-           cout << "No facilities found." << endl;
-            }
-
-              // Display all matching facilities.
-          for (int i = 0; i < results.size(); i++) {
-             results[i].display();
-             cout << endl;
-             }
-
-             cout << "Total matches: " << results.size() << endl;
-            
-            break;
-            }
-            case 4:
-            {
-            cout << "Search facility by category" << endl;
-
-            cout <<"Enter Facility Category: ";
-            getline(cin, category);
-
-             vector<Facility> results = facilityTable.searchByCategory(category); // stroe all matching facilities
+    case 1:
+    cout << "View all facilities." << endl;
+    // calling displayAll function
+    facilityTable.displayAll();
+    break;
     
-             // Check if any facility was found.
-             if (results.empty()) {
-                cout << "No facilities found." << endl;
-                 }
+    case  2:
+    cout << "Search facility by ID." << endl;
+{
+    string id;
+    cout << "Enter facility ID: " ;
+    getline(cin, id);
 
-              // Display all matching facilities.
-            for (int i = 0; i < results.size(); i++) {
-                results[i].display();
-                 cout << endl;
-                 }
+    Facility* foundFacility = facilityTable.searchByID(id);
 
-                 cout << "Total matches: " << results.size() << endl;
-                }
-            break;
+    //searching for facility
+    if(foundFacility != nullptr){
+        cout << "Facility Found" << endl;
+        cout << endl;
+        //display facility if found
+        foundFacility->display();
+        cout << endl;
+    }
+    else{
+        cout << "\nFacility not found." << endl;
+    }
 
-            case 5:
-            cout << "Campus graph:" << endl;
-            // calling function to display all building and their connection
-            campusGraph.displayGraph();
-            
-            break;
+}
+    break;
 
-            case 6:
-            cout << "Display graph counts and degree." << endl;
+    case 3:
+    {
+    cout << "Search facility by name" << endl;
+    cout << "Enter Facility Name: ";
+    getline(cin,name);
 
-            // calling function to display building, walkway, and degree
-            campusGraph.displayStats();
-            break;
-
-            case 7:
-                cout << "Find reachable buildings(BFS)"<< endl;
-                // declearing string variable
-                
-                // calling function here to ask user for starting building
-                cout << "Enter Starting building name: ";
-               
-                getline(cin, startBuilding);
-
-                // find all buildings which can be reach
-                campusGraph.BFS(startBuilding);
-
-                break;
-
-            case 8:
-            cout << "Find sortest path(BFS)"<< endl;
-            {
-                 string endBuilding; // declearing variable
-
-                // Get starting building.
-                 cout << "Enter starting building: ";
-                 getline(cin, startBuilding); // user input
-
-                 // validating the user input
-                if (startBuilding.find_first_not_of(" \t\r") == string::npos) {
-                cout << "Starting building cannot be empty." << endl;
-                break;
-                    }
-                     // Get destination building.
-                    cout << "Enter destination building: ";
-                     getline(cin, endBuilding);
-
-                     if (endBuilding.find_first_not_of(" \t\r") == string::npos) {
-                       cout << "Destination building cannot be empty." << endl;
-                      break;
-                     }
-
-                
-            break;
-                    }
-
-                 case 9:
-                cout << "Add department selected." << endl;
-                {
-                    // prompt to enter department name
-                cout << "Enter Department Name: ";
-                getline(cin, departName);
-
-                // prompt to enter parent
-                cout << "Enter Parent Department: ";
-                getline(cin, parentName);
-
-                // adding department to tree
-                departmentTree.addDepartment(departName, parentName);
-                
-                break;
-                }
-                
-
-                case 10:
-                {
-                cout << "Search department"<< endl;
-                
-
-                cout << "Enter Department Name: ";
-               
-                getline(cin, departmentName);
-
-                // searching department by its name
-                 const DepartmentNode* foundDepartment = departmentTree.findDepartmentName(departmentName);
-
-                 if (foundDepartment != nullptr) {
-                    cout << "Department Found: " << foundDepartment->name << endl;
-                    }
-                else {
-                 cout << "Department not found." << endl;
-
-                   }
-
-                 break;
-                    
-                }
-
-                 case 11:
-                cout << "Display department hierarchy" << endl;
-                // calling function to display the hierarchy
-                departmentTree.displayHierarchy(departmentTree.getRoot());
-                break;
-
-                 case 12:
-                {
-                cout << "Preorder traversal selected." <<endl;
-                // Check if the department tree is empty
-                if (departmentTree.getRoot() == nullptr) {
-                 cout << "No departments available." << endl;
-                 }
-                  else {
-                // Display departments using preorder traversal
-                   departmentTree.print(departmentTree.getRoot(), cout);
-                 }
-
-                 break;
-                 }
-
-                 case 13:
-                 cout << "Postorder traversal" << endl;
-                 break;
-
-                 case 14:
-                 cout << "Level-order traversal" <<endl;
-                 break;
-
-                 case 15:
-                 cout << "Department statistics" << endl;
-                 break;
-
-                 case 16:
-                 cout << "Facility category report" << endl;
-
-                    // Display facility category report.
-                     facilityTable.displayCategoryReport();
-                 break;
-
-                 case 17:
-                 cout << "Graph Connectivity report" << endl;
-                 break;
-
-                case 18:
-                cout << "Exiting program..." << endl;
-                break;
-
-                default:
-                cout << "Invalid choice. Try again." << endl;
+    // Check if the facility name is blank.
+    if (name.find_first_not_of(" \t\r") == string::npos) {
+    cout << "Facility name cannot be empty." << endl;
+        break;
         }
+
+    //Store all matching facilities.
+    vector<Facility>results = facilityTable.searchByName(name);
+
+        // Check if any facility was found.
+    if (results.empty()) {
+    cout << "No facilities found." << endl;
+    }
+
+        // Display all matching facilities.
+    for (int i = 0; i < results.size(); i++) {
+        results[i].display();
+        cout << endl;
+        }
+
+        cout << "Total matches: " << results.size() << endl;
+    
+    break;
+    }
+    case 4:
+    {
+    cout << "Search facility by category" << endl;
+
+    cout <<"Enter Facility Category: ";
+    getline(cin, category);
+
+        vector<Facility> results = facilityTable.searchByCategory(category); // stroe all matching facilities
+
+        // Check if any facility was found.
+        if (results.empty()) {
+        cout << "No facilities found." << endl;
+            }
+
+        // Display all matching facilities.
+    for (int i = 0; i < results.size(); i++) {
+        results[i].display();
+            cout << endl;
+            }
+
+            cout << "Total matches: " << results.size() << endl;
+        }
+    break;
+
+    case 5:
+    cout << "Campus graph:" << endl;
+    // calling function to display all building and their connection
+    campusGraph.displayGraph();
+    
+    break;
+
+    case 6:
+    cout << "Display graph counts and degree." << endl;
+
+    // calling function to display building, walkway, and degree
+    campusGraph.displayStats();
+    break;
+
+    case 7:
+        cout << "Find reachable buildings(BFS)"<< endl;
+        // declearing string variable
+        
+        // calling function here to ask user for starting building
+        cout << "Enter Starting building name: ";
+        
+        getline(cin, startBuilding);
+
+        // find all buildings which can be reach
+        campusGraph.BFS(startBuilding);
+
+        break;
+
+    case 8:
+    {
+    cout << "Find sortest path(BFS)"<< endl;
+        string endBuilding;
+        cout << "Enter starting building: " ;
+        getline(cin, startBuilding);
+
+        // check for empty
+        if (startBuilding.empty()) {
+        cout << "Starting building cannot be empty." << endl;
+        break;
+            }
+    cout << "Enter Final building: ";
+    getline(cin, endBuilding);
+
+    // check for empty
+        if (endBuilding.empty()) {
+        cout << "Destination building cannot be empty." << endl;
+        break;
+        }
+
+        // calling the shortest path function here
+        campusGraph.displayShortestPath(startBuilding, endBuilding);
+        break;
+            
+    }
+            case 9:
+        cout << "Add department selected." << endl;
+        {
+            // prompt to enter department name
+        cout << "Enter Department Name: ";
+        getline(cin, departName);
+
+        // prompt to enter parent
+        cout << "Enter Parent Department: ";
+        getline(cin, parentName);
+
+        // adding department to tree
+        departmentTree.addDepartment(departName, parentName);
+        
+        break;
+        }
+        
+
+        case 10:
+        {
+        cout << "Search department"<< endl;
+        
+
+        cout << "Enter Department Name: ";
+        
+        getline(cin, departmentName);
+
+    // searching department by its name
+        const DepartmentNode* foundDepartment = departmentTree.findDepartmentName(departmentName);
+
+        if (foundDepartment != nullptr) {
+        cout << "Department Found: " << foundDepartment->name << endl;
+        }
+    else {
+        cout << "Department not found." << endl;
+
+        }
+
+        break;
+        
+    }
+
+    case 11:
+    cout << "Display department hierarchy" << endl;
+    // calling function to display the hierarchy
+    departmentTree.displayHierarchy(departmentTree.getRoot());
+    break;
+
+    case 12:
+    {
+    cout << "Preorder traversal" << endl;
+    // Store departments in preorder
+    vector<const DepartmentNode*> departments = departmentTree.preOrder();
+
+    // Check empty tree
+    if(departments.empty()){
+        cout << "No departments available." << endl;
+        break;
+    }
+
+    // Display department in preorder.
+        for (int i = 0; i < departments.size(); i++) {
+        cout << departments[i]->name << endl;
+            }
+
+        break;
+    }
+
+    case 13:
+    {
+    cout << "Postorder traversal" << endl;
+
+        // Store departments in postorder sequence.
+    vector<const DepartmentNode*> departments = departmentTree.postOrder();
+
+// Check if the tree is empty.
+        if (departments.empty()) {
+        cout << "No departments available." << endl;
+            break;
+            }
+
+    // Display departments in postorder.
+        for (int i = 0; i < departments.size(); i++) {
+        cout << departments[i]->name << endl;
+            }
+        break;
+
+        }
+    case 14:
+    {
+    cout << "Level-order traversal" << endl;
+
+        // Store departments in level-order sequence.
+    vector<const DepartmentNode*> departments = departmentTree.lvlOrder();
+
+    // Check if the tree is empty.
+    if (departments.empty()) {
+    cout << "No departments available." << endl;
+        break;
+    }
+
+    // Display departments in level-order.
+    for (int i = 0; i < departments.size(); i++) {
+        cout << departments[i]->name << endl;
+        }
+
+    break;
+    }
+    
+
+    case 15:
+     cout << "Department statistics" << endl;
+
+    // Display department tree statistics.
+    departmentTree.printSummary();
+    break;
+
+    case 16:
+    cout << "Facility category report" << endl;
+
+    // Display facility category report.
+        facilityTable.displayCategoryReport();
+    break;
+
+    case 17:
+    cout << "Graph Connectivity report" << endl;
+    // Calling connectivity report function.
+        campusGraph.connectivityReport();
+    break;
+
+    case 18:
+    cout << "Exiting program..." << endl;
+    break;
+
+    default:
+    cout << "Invalid choice. Try again." << endl;
+    }
 
     } while (choice != 18);
 
