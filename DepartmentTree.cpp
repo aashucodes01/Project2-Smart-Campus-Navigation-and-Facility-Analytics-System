@@ -204,13 +204,6 @@ int DepartmentTree::getLeafCount() const{
     return leafCount;
 }
 
-int DepartmentTree::getNumChildren(const DepartmentNode* dNode) const{
-    if (!dNode){
-        return -1;
-    }
-    return dNode->children.size();
-}
-
 int DepartmentTree::getNumDescendants(const DepartmentNode* dNode) const{
     if (!dNode){
         return -1;

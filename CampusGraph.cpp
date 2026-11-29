@@ -45,12 +45,35 @@ void CampusGraph::displayStats() const {
 }
 
 // Walk out from the start, nearest buildings first
-void CampusGraph::BFS(const string& start) const {
-    if (!hasBuilding(start)) {
-        cout << "Building not found\n";
-        return;
-    }
+void CampusGraph::BFS(const string& input) const {
+   
+    string start;
+    string searchName = input;
+    
+    // covert input to lover case
+    for(char& c : searchName){
+    c= tolower(static_cast<unsigned char>(c));
+}
 
+  // Search buildings ignoring capitalization.
+    for (const auto& b : adjList_){
+        string buildingName = b.first;
+
+        for(char& c : buildingName){
+            c = tolower(static_cast<unsigned char>(c));
+
+        }
+
+        if(buildingName == searchName){
+            start = b.first;
+            break;
+        }
+
+            }
+            if (start.empty()){
+                cout << "Building not found: " << input << endl;
+                return;
+            }
     queue<string> q;
     map<string, int> dist;
     q.push(start);
@@ -113,9 +136,14 @@ vector<string> CampusGraph::shortestPath(
 void CampusGraph::displayShortestPath(
     const string& start, const string& end) const {
 
-    if (!hasBuilding(start) || !hasBuilding(end)) {
-        cout << "Building not found\n";
-        return;
+    if (!hasBuilding(start)) {
+    cout << "Building not found: " << start << endl;
+    return;
+    }
+
+    if (!hasBuilding(end)) {
+    cout << "Building not found: " << end << endl;
+    return;
     }
 
     auto path = shortestPath(start, end);
@@ -136,11 +164,18 @@ void CampusGraph::connectivityReport() const {
     set<string> visited;
     int groups = 0, isolated = 0, highest = -1;
     vector<string> busiest;
+    vector<string> isolatedBuildings;
+
+cout << "Total buildings: " << adjList_.size() << endl;
+cout << "Total connections: " << edgeCount_ << endl;
 
     for (const auto& b : adjList_) {
         int degree = static_cast<int>(b.second.size());
 
-        if (!degree) isolated++;
+       if (degree == 0) {
+             isolated++;
+            isolatedBuildings.push_back(b.first);
+            }
         if (degree > highest) {
             highest = degree;
             busiest.clear();
@@ -177,4 +212,17 @@ void CampusGraph::connectivityReport() const {
     cout << "Buildings with highest degree: ";
     for (const auto& name : busiest) cout << name << " ";
     cout << '\n';
+
+    cout << "Isolated building names: ";
+
+    if (isolatedBuildings.empty()) {
+    cout << "None";
+        }
+    else {
+    for (const auto& name : isolatedBuildings) {
+        cout << name << " ";
+    }
+    }
+
+cout << endl;
 }
